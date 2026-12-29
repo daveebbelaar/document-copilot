@@ -10,6 +10,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib import request
 
+from convert_to_pdf import convert_latest_per_ticker
+
 
 # Params: edit these, then run `uv run data/download.py`
 USER_AGENT = "Document Copilot your.email@example.com"
@@ -153,3 +155,5 @@ if __name__ == "__main__":
     result = download_filings()
     print(f"Downloaded {result['downloaded_count']} filing(s) to {OUTPUT_DIR}")
     print(f"Manifest: {OUTPUT_DIR / 'manifest.json'}")
+    pdfs = convert_latest_per_ticker(TICKERS)
+    print(f"Created {len(pdfs)} PDF(s) in {OUTPUT_DIR / 'pdfs'}")
