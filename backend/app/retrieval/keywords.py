@@ -110,8 +110,8 @@ class FtsKeywordExtraction(BaseModel):
 
 def _client() -> OpenAI:
     return OpenAI(
-        api_key=settings.openai_api_key,
-        base_url=settings.openai_base_url,
+        api_key=settings.chat_api_key,
+        base_url=settings.chat_base_url,
     )
 
 

@@ -12,8 +12,8 @@ def test_embedding_client_uses_configured_openai_compatible_endpoint() -> None:
         _client()
 
     openai_client.assert_called_once_with(
-        api_key=settings.openai_api_key,
-        base_url=settings.openai_base_url,
+        api_key=settings.embedding_api_key,
+        base_url=settings.embedding_base_url,
         max_retries=0,
     )
 

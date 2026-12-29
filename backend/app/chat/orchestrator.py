@@ -9,7 +9,7 @@ from collections.abc import AsyncGenerator
 from uuid import UUID
 
 from openai import RateLimitError
-from pydantic_ai.exceptions import ModelRateLimitError
+from pydantic_ai.exceptions import ModelRateLimitError, UsageLimitExceeded
 from sqlalchemy.orm import Session
 
 from app.assistant.agent import run_document_agent
@@ -76,14 +76,35 @@ async def run_turn(
 
         try:
             answer = prune_unreferenced_citations(await task)
+        except UsageLimitExceeded:
+            logger.warning(
+                "Document agent reached its request limit for thread %s",
+                thread_id,
+            )
+            error_text = (
+                "The assistant reached its request limit before completing. "
+                "Try a more focused question."
+            )
+            yield (
+                "data: "
+                + json.dumps(
+                    {
+                        "type": "error",
+                        "errorText": error_text,
+                    },
+                    separators=(",", ":"),
+                )
+                + "\n\n"
+            )
+            return
         except Exception as error:
             logger.exception("Document agent failed for thread %s", thread_id)
             error_text = "The assistant could not complete this request."
             if isinstance(error, (ModelRateLimitError, RateLimitError)):
                 error_text = (
-                    "The Gemini API quota for this model has been reached. "
-                    "Check your Google AI Studio quotas and billing, or try again "
-                    "after the quota resets."
+                    "The configured AI provider's request quota has been reached. "
+                    "Check the chat or embedding provider quota and billing, or "
+                    "retry later."
                 )
             yield (
                 "data: "

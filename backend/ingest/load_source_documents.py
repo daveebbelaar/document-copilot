@@ -6,11 +6,13 @@ import json
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from sqlalchemy import create_engine, select
-from sqlalchemy.orm import Session
+# Query construction stays in the module that uses it; select is not session setup.
+from sqlalchemy import select
 
-from app.config import settings
 from app.database.models import SourceDocument
+# Engine and session lifecycle are shared by app code and scripts to keep database
+# configuration and connection pooling consistent.
+from app.database.session import get_session
 
 # Params: edit these, then run `uv run python -m ingest.load_source_documents`
 MARKDOWN_DIR = Path(__file__).resolve().parents[2] / "data" / "markdown"
@@ -23,7 +25,6 @@ COMPANY_NAMES = {
     "AMZN": "Amazon.com, Inc.",
     "GOOGL": "Alphabet Inc.",
 }
-
 
 def parse_date(value: str | None) -> date | None:
     if not value:
@@ -49,10 +50,11 @@ def load_source_documents() -> dict[str, int]:
     if not filings:
         raise ValueError(f"No filings listed in {manifest_path}")
 
-    engine = create_engine(settings.app_database_url)
     counts = {"inserted": 0, "skipped": 0, "updated": 0}
 
-    with Session(engine) as session:
+    # The shared context manager closes the session after the run; committing once
+    # keeps all filings in this batch in one transaction.
+    with get_session() as session:
         for filing in filings:
             accession_number = filing["accession_number"]
             existing = session.scalar(

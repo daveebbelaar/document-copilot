@@ -8,6 +8,7 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.database.models import DocumentChunk, SourceDocument
 from app.database.repositories.documents import (
     get_chunks_by_ids,
     get_surrounding_chunks,
@@ -18,8 +19,6 @@ from app.retrieval.fusion import reciprocal_rank_fusion
 from app.retrieval.keywords import extract_fts_keywords
 from app.retrieval.queries import full_text_search, semantic_search
 from app.retrieval.types import RankedChunkHit, RetrievedPassage, SearchFilters
-
-from app.database.models import DocumentChunk, SourceDocument
 
 
 class DocumentRetriever:
@@ -33,6 +32,9 @@ class DocumentRetriever:
         include_neighbors: bool = True,
         session: Session | None = None,
     ) -> list[RetrievedPassage]:
+        if not query.strip():
+            return []
+
         resolved_top_k = top_k if top_k is not None else settings.retrieval_top_k
         resolved_candidate_k = (
             candidate_k if candidate_k is not None else settings.retrieval_candidate_k

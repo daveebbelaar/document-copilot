@@ -4,7 +4,7 @@ from datetime import date
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from pydantic_ai.exceptions import ModelRateLimitError
+from pydantic_ai.exceptions import ModelRateLimitError, UsageLimitExceeded
 
 from app.assistant.outputs import Citation, GroundedAnswer
 from app.auth.dependencies import CurrentUser
@@ -60,8 +60,37 @@ async def test_run_turn_reports_model_quota_error() -> None:
         ]
 
     assert len(events) == 1
-    assert "Gemini API quota" in events[0]
-    assert "Google AI Studio quotas and billing" in events[0]
+    assert "configured AI provider's request quota" in events[0]
+    assert "chat or embedding provider quota and billing" in events[0]
+
+
+@pytest.mark.anyio
+async def test_run_turn_reports_agent_request_limit() -> None:
+    user_message = UIMessage(role="user", parts=[TextPart(text="Question")])
+    request_limit_error = UsageLimitExceeded("request limit exceeded")
+
+    with patch(
+        "app.chat.orchestrator.run_document_agent",
+        side_effect=request_limit_error,
+    ):
+        events = [
+            event
+            async for event in run_turn(
+                session=MagicMock(),
+                thread_id=uuid.uuid4(),
+                user=CurrentUser(
+                    id=str(uuid.uuid4()),
+                    email="a@example.com",
+                    last_sign_in_at=None,
+                ),
+                user_message=user_message,
+                retriever=MagicMock(),
+            )
+        ]
+
+    assert len(events) == 1
+    assert "reached its request limit" in events[0]
+    assert "Try a more focused question" in events[0]
 
 
 @pytest.mark.anyio

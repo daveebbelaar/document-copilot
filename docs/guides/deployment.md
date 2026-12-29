@@ -22,14 +22,16 @@ public app port to `8000`; `backend/Dockerfile` already binds Uvicorn to
    | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key; secret |
    | `DATABASE_URL` | Direct Supabase Postgres URL; secret |
    | `DATABASE_RUNTIME_URL` | Optional runtime connection URL; use the Supabase session pooler on port `5432` if direct DB connectivity is unavailable |
-   | `GEMINI_API_KEY` | Gemini API key; secret |
-   | `GEMINI_CHAT_MODEL` | `gemini-3.8-flash` |
+   | `OPENROUTER_API_KEY` | OpenRouter API key; secret |
+   | `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` |
+   | `OPENROUTER_CHAT_MODEL` | OpenRouter chat model ID |
+   | `GEMINI_API_KEY` | Gemini API key for embeddings; secret |
+   | `GEMINI_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` |
    | `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` |
    | `GEMINI_EMBEDDING_DIMENSIONS` | `768` |
-   | `BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` |
    | `ALLOWED_ORIGINS` | Comma-separated browser origins; include the Vercel production URL in the frontend step |
 
-   Keep service-role, database, and Gemini credentials in Space secrets. Never
+   Keep service-role, database, OpenRouter, and Gemini credentials in Space secrets. Never
    commit them or place them in the frontend.
 
 4. Apply migrations from a trusted local environment using the direct

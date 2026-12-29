@@ -11,12 +11,14 @@ from pydantic_ai.providers.openai import OpenAIProvider
 from app.assistant.deps import DocumentAgentDeps
 from app.assistant.outputs import GroundedAnswer
 from app.assistant.status import emit_agent_done, emit_agent_start
+
 from app.assistant.tools import (
     read_chunk,
     read_chunks,
     read_surrounding_chunks,
     search_filings,
 )
+
 from app.config import settings
 
 _INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
@@ -31,8 +33,8 @@ def get_document_agent() -> Agent[DocumentAgentDeps, GroundedAnswer]:
         model = OpenAIChatModel(
             settings.openai_chat_model,
             provider=OpenAIProvider(
-                api_key=settings.openai_api_key,
-                base_url=settings.openai_base_url,
+                api_key=settings.chat_api_key,
+                base_url=settings.chat_base_url,
             ),
         )
         _document_agent = Agent(

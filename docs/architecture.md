@@ -67,7 +67,8 @@ Backend:
 - FastAPI + Uvicorn
 - Pydantic v2 + pydantic-settings
 - PydanticAI for typed LLM orchestration
-- OpenAI SDK pointed at Gemini's OpenAI-compatible API for generation and embeddings (`BASE_URL`, `GEMINI_API_KEY`)
+- OpenAI-compatible chat and grounding requests through OpenRouter (`OPENROUTER_BASE_URL`, `OPENROUTER_API_KEY`)
+- OpenAI-compatible embeddings through Gemini (`GEMINI_BASE_URL`, `GEMINI_API_KEY`)
 - Supabase Python client for server-side database access
 - SQLAlchemy models + Alembic migrations for schema management
 - Supabase `pgvector` for semantic search
@@ -362,10 +363,13 @@ Backend settings:
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `DATABASE_URL` for Alembic and direct Postgres access
 - Optional `DATABASE_RUNTIME_URL` for backend requests through the Supabase session pooler on IPv4-only networks
+- `OPENROUTER_API_KEY`
+- `OPENROUTER_BASE_URL`
+- `OPENROUTER_CHAT_MODEL`
 - `GEMINI_API_KEY`
+- `GEMINI_BASE_URL`
 - `GEMINI_EMBEDDING_MODEL` (`gemini-embedding-001`)
 - `GEMINI_EMBEDDING_DIMENSIONS` (`768`)
-- `BASE_URL` (Gemini's OpenAI-compatible endpoint)
 - `ALLOWED_ORIGINS`
 
 Do not read environment variables directly from components, route handlers, or services. Frontend code should use `src/lib/env.ts`. Backend code should use `app/config.py`.

@@ -11,7 +11,7 @@ uv add fastapi uvicorn pydantic pydantic-settings httpx structlog openai supabas
 uv add --dev pytest ruff
 ```
 
-Generation and embeddings go to Gemini through its OpenAI-compatible endpoint, so the backend still uses the OpenAI SDK. Configure it with `GEMINI_API_KEY`, `GEMINI_CHAT_MODEL` (`gemini-3.8-flash`), `GEMINI_EMBEDDING_MODEL` (`gemini-embedding-001`), `GEMINI_EMBEDDING_DIMENSIONS` (`768`), and `BASE_URL` (`https://generativelanguage.googleapis.com/v1beta/openai/`).
+Chat and grounding requests use OpenRouter through its OpenAI-compatible API. Embeddings use Gemini's OpenAI-compatible endpoint. Configure `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL` (`https://openrouter.ai/api/v1`), `OPENROUTER_CHAT_MODEL`, `GEMINI_API_KEY`, `GEMINI_BASE_URL` (`https://generativelanguage.googleapis.com/v1beta/openai/`), `GEMINI_EMBEDDING_MODEL` (`gemini-embedding-001`), and `GEMINI_EMBEDDING_DIMENSIONS` (`768`).
 
 ## Database migrations
 

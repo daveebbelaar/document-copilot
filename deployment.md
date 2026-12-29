@@ -37,6 +37,13 @@ and CORS configuration.
    - Runtime: Docker
    - Dockerfile path: `Dockerfile` (relative to the root directory)
    - Health check path: `/health`
+   - Do not set a separate run command: the Dockerfile installs the locked
+     production dependencies with `uv sync --frozen --no-dev` and starts
+     Uvicorn using Render's `PORT`.
+
+   `uv sync --frozen && uv cache prune --ci` is not a service run command: it
+   installs dependencies and exits without starting the API. For this Docker
+   deployment, Render builds and starts the image from the Dockerfile.
 3. Configure these environment variables in Render. Use secret values from
    Supabase and the model provider; do not commit them or add them to the
    frontend.
@@ -48,11 +55,13 @@ and CORS configuration.
    | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key; secret |
    | `DATABASE_URL` | Direct Supabase Postgres URL; secret |
    | `DATABASE_RUNTIME_URL` | Optional Supabase session-pooler URL on port `5432`; secret |
-   | `GEMINI_API_KEY` | Gemini API key; secret |
-   | `GEMINI_CHAT_MODEL` | `gemini-3.8-flash` (optional; this is the app default) |
+   | `OPENROUTER_API_KEY` | OpenRouter API key; secret |
+   | `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` |
+   | `OPENROUTER_CHAT_MODEL` | OpenRouter chat model ID |
+   | `GEMINI_API_KEY` | Gemini API key for embeddings; secret |
+   | `GEMINI_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` |
    | `GEMINI_EMBEDDING_MODEL` | Gemini embedding model |
    | `GEMINI_EMBEDDING_DIMENSIONS` | `768` |
-   | `BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` |
    | `ALLOWED_ORIGINS` | Comma-separated exact browser origins; set after Vercel is deployed |
 
    Render supplies `PORT`; the backend Dockerfile uses it automatically.

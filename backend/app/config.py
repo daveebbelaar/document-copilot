@@ -28,11 +28,15 @@ class Settings(BaseSettings):
     supabase_service_role_key: str
     database_url: str
     database_runtime_url: str | None = None
+    OPENROUTER_API_KEY: str
+    OPENROUTER_BASE_URL: str
+    OPENROUTER_CHAT_MODEL: str = Field(
+        validation_alias=AliasChoices("OPENROUTER_CHAT_MODEL", "GEMINI_CHAT_MODEL")
+    )
     GEMINI_API_KEY: str
+    GEMINI_BASE_URL: str
     GEMINI_EMBEDDING_MODEL: str
     GEMINI_EMBEDDING_DIMENSIONS: int
-    GEMINI_CHAT_MODEL: str = "gemini-3.8-flash"
-    BASE_URL: str
     # Comma-separated in .env; NoDecode skips JSON parsing so the validator sees the raw string.
     cors_origins: Annotated[list[str], NoDecode] = Field(
         validation_alias=AliasChoices("ALLOWED_ORIGINS", "CORS_ORIGINS")
@@ -97,24 +101,32 @@ class Settings(BaseSettings):
         return origins
 
     @property
-    def openai_api_key(self) -> str:
+    def chat_api_key(self) -> str:
+        return self.OPENROUTER_API_KEY
+
+    @property
+    def chat_base_url(self) -> str:
+        return self.OPENROUTER_BASE_URL
+
+    @property
+    def embedding_api_key(self) -> str:
         return self.GEMINI_API_KEY
+
+    @property
+    def embedding_base_url(self) -> str:
+        return self.GEMINI_BASE_URL
 
     @property
     def app_database_url(self) -> str:
         return self.database_runtime_url or self.database_url
 
     @property
-    def openai_base_url(self) -> str:
-        return self.BASE_URL
-
-    @property
     def openai_chat_model(self) -> str:
-        return self.GEMINI_CHAT_MODEL
+        return self.OPENROUTER_CHAT_MODEL
 
     @property
     def openai_grounding_model(self) -> str:
-        return self.GEMINI_CHAT_MODEL
+        return self.OPENROUTER_CHAT_MODEL
 
     @property
     def openai_embedding_model(self) -> str:
@@ -126,7 +138,7 @@ class Settings(BaseSettings):
 
     @property
     def openai_agent_request_limit(self) -> int:
-        return 8
+        return 12
 
     @property
     def retrieval_top_k(self) -> int:
@@ -150,7 +162,7 @@ class Settings(BaseSettings):
 
     @property
     def retrieval_fts_keyword_model(self) -> str:
-        return self.GEMINI_CHAT_MODEL
+        return self.OPENROUTER_CHAT_MODEL
 
     @property
     def retrieval_fts_keyword_min(self) -> int:

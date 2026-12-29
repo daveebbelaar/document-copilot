@@ -16,14 +16,47 @@ def _settings(**overrides: object) -> Settings:
         "supabase_anon_key": "anon",
         "supabase_service_role_key": "service-role",
         "database_url": "postgresql://postgres:password@db.example.supabase.co/postgres",
-        "GEMINI_API_KEY": "test-key",
+        "OPENROUTER_API_KEY": "chat-test-key",
+        "OPENROUTER_BASE_URL": "https://openrouter.example/v1",
+        "OPENROUTER_CHAT_MODEL": "test-chat-model",
+        "GEMINI_API_KEY": "embedding-test-key",
+        "GEMINI_BASE_URL": "https://gemini.example/v1",
         "GEMINI_EMBEDDING_MODEL": "embedding-model",
         "GEMINI_EMBEDDING_DIMENSIONS": 768,
-        "BASE_URL": "https://example.com/v1",
         "ALLOWED_ORIGINS": ["http://localhost:5173"],
     }
     values.update(overrides)
     return Settings(**values)
+
+
+def test_model_settings_keep_chat_and_embedding_providers_separate() -> None:
+    settings = _settings()
+
+    assert settings.chat_api_key == "chat-test-key"
+    assert settings.chat_base_url == "https://openrouter.example/v1"
+    assert settings.openai_chat_model == "test-chat-model"
+    assert settings.embedding_api_key == "embedding-test-key"
+    assert settings.embedding_base_url == "https://gemini.example/v1"
+    assert settings.openai_embedding_model == "embedding-model"
+
+
+def test_chat_model_accepts_existing_environment_variable_name() -> None:
+    values = {
+        "supabase_url": "https://example.supabase.co",
+        "supabase_anon_key": "anon",
+        "supabase_service_role_key": "service-role",
+        "database_url": "postgresql://postgres:password@db.example.supabase.co/postgres",
+        "OPENROUTER_API_KEY": "chat-test-key",
+        "OPENROUTER_BASE_URL": "https://openrouter.example/v1",
+        "GEMINI_CHAT_MODEL": "existing-chat-model",
+        "GEMINI_API_KEY": "embedding-test-key",
+        "GEMINI_BASE_URL": "https://gemini.example/v1",
+        "GEMINI_EMBEDDING_MODEL": "embedding-model",
+        "GEMINI_EMBEDDING_DIMENSIONS": 768,
+        "ALLOWED_ORIGINS": ["http://localhost:5173"],
+    }
+
+    assert Settings(**values).openai_chat_model == "existing-chat-model"
 
 
 def test_runtime_database_url_defaults_to_direct_connection() -> None:

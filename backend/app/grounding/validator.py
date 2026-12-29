@@ -66,8 +66,8 @@ class GroundingJudge(Protocol):
 class OpenAIGroundingJudge:
     def __init__(self) -> None:
         self._client = OpenAI(
-            api_key=settings.openai_api_key,
-            base_url=settings.openai_base_url,
+            api_key=settings.chat_api_key,
+            base_url=settings.chat_base_url,
         )
 
     async def judge(

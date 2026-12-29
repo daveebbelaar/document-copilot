@@ -21,8 +21,8 @@ _recent_token_requests: deque[tuple[float, int]] = deque()
 
 def _client() -> OpenAI:
     return OpenAI(
-        api_key=settings.openai_api_key,
-        base_url=settings.openai_base_url,
+        api_key=settings.embedding_api_key,
+        base_url=settings.embedding_base_url,
         max_retries=0,
     )
 

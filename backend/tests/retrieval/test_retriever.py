@@ -131,3 +131,17 @@ def test_document_retriever_returns_empty_when_no_hits(
     passages = retriever.search("nothing here", session=MagicMock())
 
     assert passages == []
+
+
+def test_document_retriever_skips_blank_queries() -> None:
+    with (
+        patch("app.retrieval.retriever.embed_query") as embed_query,
+        patch("app.retrieval.retriever.extract_fts_keywords") as extract_keywords,
+        patch("app.retrieval.retriever.get_session") as get_session,
+    ):
+        passages = DocumentRetriever().search(" \t ")
+
+    assert passages == []
+    embed_query.assert_not_called()
+    extract_keywords.assert_not_called()
+    get_session.assert_not_called()
